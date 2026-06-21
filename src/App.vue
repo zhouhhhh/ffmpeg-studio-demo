@@ -5,6 +5,8 @@ import { invoke } from "@tauri-apps/api/core";
 const greetMsg = ref("");
 const name = ref("");
 const backendStatus = ref("");
+const previewInput = ref("");
+const previewOutput = ref("");
 
 async function greet() {
   // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
@@ -13,6 +15,13 @@ async function greet() {
 
 async function checkBackendStatus() {
   backendStatus.value = await invoke("backend_status");
+}
+
+async function buildPreviewCommand() {
+  previewOutput.value = await invoke("build_preview_command", {
+    input: previewInput.value,
+    output: "output.mp4",
+  });
 }
 </script>
 
@@ -37,9 +46,12 @@ async function checkBackendStatus() {
       <input id="greet-input" v-model="name" placeholder="Enter a name..." />
       <button type="submit">Greet</button>
       <button type="button" @click="checkBackendStatus">Check Backend</button>
+      <input id="preview-input" v-model="previewInput" placeholder="input file path..." />
+      <button type="button" @click="buildPreviewCommand">Build Preview</button>
     </form>
     <p>{{ greetMsg }}</p>
     <p>{{ backendStatus }}</p>
+    <p>{{ previewOutput }}</p>
   </main>
 </template>
 
